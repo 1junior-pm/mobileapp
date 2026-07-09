@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Base Activity theme. The real UI theming happens in Compose (ui/theme).
+      This just gives the window a sane background and no action bar before
+      Compose takes over.
+    -->
+    <style name="Theme.PhoneManager" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+    </style>
+</resources>

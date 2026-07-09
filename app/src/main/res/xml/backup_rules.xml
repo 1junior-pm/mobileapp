@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Recordings and their metadata are intentionally excluded from cloud backup:
+  captured audio should never leave the device automatically.
+-->
+<full-backup-content>
+    <exclude domain="database" path="phonemanager.db" />
+    <exclude domain="external" path="recordings/" />
+    <exclude domain="file" path="recordings/" />
+</full-backup-content>

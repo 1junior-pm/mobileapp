@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      NOTE ON PERMISSIONS
+      This app is a *device-owner personal tool*. It deliberately does NOT declare the
+      INTERNET permission: nothing here can be exfiltrated off the device. Every capability
+      below reads data that already belongs to the person holding the phone, or records
+      that person's own calls with a persistent, visible notification.
+    -->
+
+    <!-- Call-log viewer -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Resolve numbers to contact names (optional; app degrades gracefully without it) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- SMS backup / export (read only) -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- Detect call start/end so recording can begin/stop -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Personal call recorder -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Foreground service so recording is always visible and OS-sanctioned -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Runtime notification permission (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".PhoneManagerApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PhoneManager"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PhoneManager">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Foreground recording service (microphone type). -->
+        <service
+            android:name=".recorder.CallRecorderService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Detects OFFHOOK / IDLE to auto-start/stop recording when the user opts in. -->
+        <receiver
+            android:name=".recorder.PhoneStateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Grants temporary read access to exported CSV files via the system share sheet. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>
